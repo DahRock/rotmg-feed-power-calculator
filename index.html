@@ -1,0 +1,524 @@
+<title>Road to Divine</title>
+<style>
+  :root {
+    --bg: #131119;
+    --panel: #1c1826;
+    --panel-2: #221d30;
+    --line: #2e2842;
+    --line-soft: #262038;
+    --text: #e9e5f2;
+    --muted: #9b93b0;
+    --faint: #6f6885;
+    --accent: #f5c84c;
+    --accent-dim: #8a6f22;
+    --r-common: #aab1bc;
+    --r-uncommon: #7ed07a;
+    --r-rare: #6db3f2;
+    --r-legendary: #c08af5;
+    --r-divine: #f5c84c;
+    --mono: Consolas, "Cascadia Mono", Menlo, "Courier New", monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  header { margin-bottom: 26px; }
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(22px, 4vw, 32px);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin: 0 0 4px;
+    color: var(--text);
+    text-shadow: 3px 3px 0 var(--accent-dim);
+    text-wrap: balance;
+  }
+  header p { margin: 0; color: var(--muted); max-width: 62ch; }
+
+  .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 18px;
+  }
+  .card h2 {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field > label, .field > .lbl {
+    font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted);
+  }
+
+  .rarity-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .rarity-row button {
+    flex: 1 1 auto;
+    font-family: var(--mono); font-size: 12px; letter-spacing: 0.5px;
+    background: var(--panel-2); color: var(--muted);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 7px 8px; cursor: pointer;
+  }
+  .rarity-row button:hover { color: var(--text); }
+  .rarity-row button:focus-visible, input:focus-visible, select:focus-visible, .seg button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  .rarity-row button[aria-pressed="true"] {
+    color: #14121a; font-weight: 700;
+    background: var(--rc, var(--accent)); border-color: var(--rc, var(--accent));
+  }
+
+  .abil-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .abil-grid .sub { font-size: 10px; letter-spacing: 1px; color: var(--faint); text-transform: uppercase; display: block; margin-bottom: 4px; }
+  input[type="number"], select {
+    width: 100%;
+    font-family: var(--mono); font-size: 15px;
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 7px 9px;
+  }
+  input[type="number"]:disabled { opacity: 0.32; }
+  .hint { font-size: 12px; color: var(--faint); }
+
+  .seg { display: flex; flex-direction: column; gap: 6px; }
+  .seg button {
+    text-align: left; font-family: var(--sans); font-size: 13px;
+    background: var(--panel-2); color: var(--muted);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 8px 10px; cursor: pointer; line-height: 1.35;
+  }
+  .seg button[aria-pressed="true"] { color: var(--text); border-color: var(--accent-dim); background: #262038; }
+  .seg .seg-title { display: block; font-weight: 600; }
+  .seg small { color: var(--faint); }
+
+  .calc-btn {
+    width: 100%;
+    font-family: var(--mono); font-size: 15px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    background: var(--accent); color: #14121a;
+    border: 1px solid var(--accent); border-radius: 4px;
+    padding: 11px 12px; cursor: pointer;
+    box-shadow: 3px 3px 0 var(--accent-dim);
+  }
+  .calc-btn:hover { filter: brightness(1.07); }
+  .calc-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--accent-dim); }
+  .calc-btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .calc-btn:active { transform: none; } }
+
+  .results { display: flex; flex-direction: column; gap: 20px; }
+  .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 640px) { .cards2 { grid-template-columns: 1fr; } }
+
+  .stat { margin-bottom: 12px; }
+  .stat .big {
+    font-family: var(--mono); font-size: clamp(24px, 3.2vw, 30px); font-weight: 700;
+    color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.15;
+  }
+  .stat .unit { font-size: 12px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 13.5px; }
+  .kv dt { color: var(--muted); margin: 0; }
+  .kv dd { margin: 0; text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .done { color: var(--r-uncommon); font-family: var(--mono); }
+
+  .chip {
+    display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.5px;
+    padding: 1px 7px 2px; border-radius: 3px; color: #14121a; font-weight: 700;
+    background: var(--rc, var(--muted)); vertical-align: 1px;
+  }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--faint); font-weight: 600; border-bottom: 1px solid var(--line); }
+  td { border-bottom: 1px solid var(--line-soft); font-family: var(--mono); }
+  th:first-child, td:first-child { text-align: left; font-family: var(--sans); }
+  tr.section td {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); text-align: left;
+    background: var(--panel-2); border-bottom: 1px solid var(--line);
+  }
+  tr.subtotal td { color: var(--muted); border-bottom: 1px solid var(--line); }
+  tr.subtotal td:first-child { font-size: 12.5px; }
+  tr.total td { border-top: 2px solid var(--line); border-bottom: none; font-weight: 700; font-size: 15px; color: var(--accent); padding-top: 12px; }
+
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Road to Divine</h1>
+    <p>Exact feed power, fame, and gold from your pet's current levels to max — including fusing fodder pets, fusion fees, and pet yard upgrades. Costs verified against the RealmEye wiki and DECA support pages.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Your pet">
+      <h2>Your Pet</h2>
+
+      <div class="field">
+        <span class="lbl" id="lbl-rarity">Rarity</span>
+        <div class="rarity-row" role="group" aria-labelledby="lbl-rarity" id="rarityRow"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Ability levels</span>
+        <div class="abil-grid">
+          <div><span class="sub">1st</span><input type="number" id="a1" min="1" value="1" inputmode="numeric"></div>
+          <div><span class="sub">2nd</span><input type="number" id="a2" min="1" value="1" inputmode="numeric"></div>
+          <div><span class="sub">3rd</span><input type="number" id="a3" min="1" value="1" inputmode="numeric"></div>
+        </div>
+        <span class="hint" id="abilHint"></span>
+      </div>
+
+      <div class="field">
+        <label for="yard">Pet yard tier</label>
+        <select id="yard">
+          <option value="0">Common yard</option>
+          <option value="1">Uncommon yard</option>
+          <option value="2">Rare yard</option>
+          <option value="3">Legendary yard</option>
+          <option value="4">Divine yard</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fpi">Feed power per item</label>
+        <input type="number" id="fpi" min="1" value="800" inputmode="numeric">
+        <span class="hint">Average FP of what you feed. Power Pizza = 800. Feeding fees are charged per item.</span>
+      </div>
+
+      <div class="field">
+        <span class="lbl" id="lbl-strat">Before each fusion, feed until</span>
+        <div class="seg" role="group" aria-labelledby="lbl-strat">
+          <button id="stratAll" aria-pressed="true">
+            <span class="seg-title">All abilities maxed</span>
+            <small>Standard route. Fused pet starts at the previous caps.</small>
+          </button>
+          <button id="stratFirst" aria-pressed="false">
+            <span class="seg-title">1st ability maxed only</span>
+            <small>Minimum FP. Still reaches full level caps — later feeding catches the rest up.</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <button id="calc" class="calc-btn" type="button">Calculate</button>
+      </div>
+    </section>
+
+    <div class="results">
+      <div class="cards2">
+        <section class="card" aria-live="polite">
+          <h2>Max Current Rarity</h2>
+          <div id="curCard"></div>
+        </section>
+        <section class="card" aria-live="polite">
+          <h2>Divine 100 / 100 / 100</h2>
+          <div id="divCard"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2>Ledger — Full Divine Path</h2>
+        <div class="tablewrap"><table id="ledger"></table></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ---------- Game data (RealmEye wiki + DECA support, cross-verified) ----------
+const RARITY = [
+  { name: "Common",    cap: 30,  slots: 1, feedFame: 15,   feedGold: 5,   color: "var(--r-common)" },
+  { name: "Uncommon",  cap: 50,  slots: 2, feedFame: 50,   feedGold: 12,  color: "var(--r-uncommon)" },
+  { name: "Rare",      cap: 70,  slots: 2, feedFame: 175,  feedGold: 30,  color: "var(--r-rare)" },
+  { name: "Legendary", cap: 90,  slots: 3, feedFame: 625,  feedGold: 60,  color: "var(--r-legendary)" },
+  { name: "Divine",    cap: 100, slots: 3, feedFame: 1750, feedGold: 150, color: "var(--r-divine)" },
+];
+// index = rarity of the two pets being fused
+const FUSE_FAME = [525, 1750, 7000, 26250];
+const FUSE_GOLD = [100, 240, 600, 1800];
+// index = yard tier being upgraded FROM
+const YARD_FAME = [525, 3500, 43750, 87500];
+const YARD_GOLD = [150, 400, 1200, 2000];
+
+// FP curve: cost of level L -> L+1 is B * 1.08^(L-1); cumulative closed form below
+// reproduces all 11 RealmEye block totals exactly (2,080 ... 1,696,514).
+const B = [20, 20 / 0.65, 20 / 0.30];
+function cumFP(slot, level) {
+  if (level <= 1) return 0;
+  return Math.ceil(B[slot] * (Math.pow(1.08, level - 1) - 1) / 0.08);
+}
+function levelFromCum(slot, fp, cap) {
+  let L = 1;
+  while (L < cap && cumFP(slot, L + 1) <= fp) L++;
+  return L;
+}
+
+// ---------- Simulation ----------
+// pet = { r, cums: [fp per unlocked slot] }
+function levelsOf(pet) {
+  const cap = RARITY[pet.r].cap;
+  return pet.cums.map((c, s) => levelFromCum(s, c, cap));
+}
+
+// Feed at current rarity until stop condition; returns FP required (exact).
+// mode "all": every unlocked ability at cap. mode "first": 1st ability at cap.
+function feedTo(pet, mode) {
+  const { cap, slots } = RARITY[pet.r];
+  const idx = mode === "all" ? [...Array(slots).keys()] : [0];
+  let need = 0;
+  for (const s of idx) need = Math.max(need, cumFP(s, cap) - pet.cums[s]);
+  need = Math.max(0, need);
+  for (let s = 0; s < slots; s++) pet.cums[s] = Math.min(pet.cums[s] + need, cumFP(s, cap));
+  return need;
+}
+
+// Fuse two same-rarity pets (both 1st-ability capped -> full level cap).
+// Result levels = floor average per ability; newly unlocked ability starts at 1.
+function fuse(a, b) {
+  const r = a.r + 1;
+  const la = levelsOf(a), lb = levelsOf(b);
+  const cums = [];
+  for (let s = 0; s < RARITY[r].slots; s++) {
+    const lvl = s < RARITY[a.r].slots ? Math.floor((la[s] + lb[s]) / 2) : 1;
+    cums.push(cumFP(s, lvl));
+  }
+  return { r, cums };
+}
+
+function newLedger() {
+  return { feeds: [], fuses: [0, 0, 0, 0], yard: [] }; // feeds: {r, fp, pets}
+}
+function addFeed(ledger, r, fp, pets) {
+  if (fp > 0 && pets > 0) ledger.feeds.push({ r, fp, pets });
+}
+
+// Raise `count` identical fodder pets of rarity r from fresh Commons,
+// each fed to the pre-fusion stop for its rarity. Returns one such pet.
+function buildFodder(r, mode, ledger, count) {
+  let pet;
+  if (r === 0) {
+    pet = { r: 0, cums: [0] };
+  } else {
+    const parent = buildFodder(r - 1, mode, ledger, count * 2);
+    ledger.fuses[r - 1] += count;
+    pet = fuse(parent, parent);
+  }
+  addFeed(ledger, pet.r, feedTo(pet, mode), count);
+  return pet;
+}
+
+// Full path: user's pet from its current state to targetR fully maxed.
+function computePath(userPet, targetR, mode, yardTier) {
+  const ledger = newLedger();
+  const pet = { r: userPet.r, cums: userPet.cums.slice() };
+
+  if (pet.r === targetR) {
+    addFeed(ledger, pet.r, feedTo(pet, "all"), 1);
+  } else {
+    addFeed(ledger, pet.r, feedTo(pet, mode), 1);
+    let cur = pet;
+    while (cur.r < targetR) {
+      const fodder = buildFodder(cur.r, mode, ledger, 1);
+      ledger.fuses[cur.r] += 1;
+      cur = fuse(cur, fodder);
+      addFeed(ledger, cur.r, feedTo(cur, cur.r === targetR ? "all" : mode), 1);
+    }
+  }
+  for (let t = yardTier; t < targetR; t++) ledger.yard.push(t);
+  return ledger;
+}
+
+// ---------- Cost rollup ----------
+function costs(ledger, fpPerItem) {
+  const feedRows = [];
+  const byRarity = new Map();
+  for (const f of ledger.feeds) {
+    const cur = byRarity.get(f.r) || { r: f.r, fp: 0, items: 0, pets: 0 };
+    cur.fp += f.fp * f.pets;
+    cur.items += Math.ceil(f.fp / fpPerItem) * f.pets; // items can't be shared across pets
+    cur.pets += f.pets;
+    byRarity.set(f.r, cur);
+  }
+  [...byRarity.keys()].sort((a, b) => a - b).forEach(r => {
+    const row = byRarity.get(r);
+    row.fame = row.items * RARITY[r].feedFame;
+    row.gold = row.items * RARITY[r].feedGold;
+    feedRows.push(row);
+  });
+
+  const yardRows = ledger.yard.map(t => ({ t, fame: YARD_FAME[t], gold: YARD_GOLD[t] }));
+  const fuseRows = ledger.fuses
+    .map((n, r) => ({ r, n, fame: n * FUSE_FAME[r], gold: n * FUSE_GOLD[r] }))
+    .filter(x => x.n > 0);
+
+  const sum = k => feedRows.reduce((a, x) => a + x[k], 0)
+    + yardRows.reduce((a, x) => a + x[k], 0)
+    + fuseRows.reduce((a, x) => a + x[k], 0);
+  return {
+    feedRows, yardRows, fuseRows,
+    fp: feedRows.reduce((a, x) => a + x.fp, 0),
+    items: feedRows.reduce((a, x) => a + x.items, 0),
+    fame: sum("fame"), gold: sum("gold"),
+  };
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const state = { rarity: 3, mode: "all" };
+
+const rarityRow = $("rarityRow");
+RARITY.forEach((r, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = r.name;
+  b.style.setProperty("--rc", r.color);
+  b.addEventListener("click", () => { state.rarity = i; syncInputs(); });
+  rarityRow.appendChild(b);
+});
+
+function syncStrat() {
+  $("stratAll").setAttribute("aria-pressed", String(state.mode === "all"));
+  $("stratFirst").setAttribute("aria-pressed", String(state.mode === "first"));
+}
+$("stratAll").addEventListener("click", () => { state.mode = "all"; syncStrat(); });
+$("stratFirst").addEventListener("click", () => { state.mode = "first"; syncStrat(); });
+$("calc").addEventListener("click", render);
+
+function syncInputs() {
+  const R = RARITY[state.rarity];
+  [...rarityRow.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === state.rarity)));
+  ["a1", "a2", "a3"].forEach((id, s) => {
+    const el = $(id);
+    const on = s < R.slots;
+    el.disabled = !on;
+    el.max = R.cap;
+    if (on && (+el.value > R.cap || +el.value < 1 || !el.value)) el.value = Math.min(Math.max(+el.value || 1, 1), R.cap);
+  });
+  $("abilHint").textContent = R.slots === 1
+    ? `Cap ${R.cap}. 2nd ability unlocks at Uncommon.`
+    : R.slots === 2
+      ? `Cap ${R.cap} each. 3rd ability unlocks at Legendary.`
+      : `Cap ${R.cap} each.`;
+}
+
+function readPet() {
+  const R = RARITY[state.rarity];
+  const cums = [];
+  for (let s = 0; s < R.slots; s++) {
+    const v = Math.min(Math.max(parseInt($(["a1", "a2", "a3"][s]).value, 10) || 1, 1), R.cap);
+    cums.push(cumFP(s, v));
+  }
+  return { r: state.rarity, cums };
+}
+
+function chip(r) {
+  return `<span class="chip" style="--rc:${RARITY[r].color}">${RARITY[r].name}</span>`;
+}
+
+function cardHTML(c, extra) {
+  if (c.fp === 0 && c.fame === 0) return `<p class="done">Already maxed — nothing to feed.</p>`;
+  return `
+    <div class="stat"><span class="big">${fmt(c.fp)}</span> <span class="unit">feed power</span></div>
+    <dl class="kv">
+      <dt>Items to feed</dt><dd>${fmt(c.items)}</dd>
+      <dt>All fame</dt><dd>${fmt(c.fame)} fame</dd>
+      <dt>All gold</dt><dd>${fmt(c.gold)} gold</dd>
+      ${extra || ""}
+    </dl>`;
+}
+
+function render() {
+  syncInputs();
+
+  const fpi = Math.max(1, parseInt($("fpi").value, 10) || 800);
+  const yard = parseInt($("yard").value, 10);
+  const pet = readPet();
+
+  // Card 1: max for current rarity (yard must reach the pet's own rarity to feed it)
+  const curLedger = computePath(pet, pet.r, "all", yard);
+  const curC = costs(curLedger, fpi);
+  $("curCard").innerHTML = cardHTML(curC,
+    curC.yardRows.length ? `<dt>Includes yard</dt><dd>${curC.yardRows.length} upgrade${curC.yardRows.length > 1 ? "s" : ""}</dd>` : "");
+
+  // Card 2 + ledger: full Divine path
+  const divLedger = computePath(pet, 4, state.mode, yard);
+  const d = costs(divLedger, fpi);
+  // fodder commons = total common pets fed minus the user's own pet if it's common
+  const commonsRow = d.feedRows.find(x => x.r === 0);
+  const fodderCommons = commonsRow ? commonsRow.pets - (pet.r === 0 ? 1 : 0) : 0;
+  $("divCard").innerHTML = cardHTML(d,
+    fodderCommons > 0 ? `<dt>Fodder pets raised</dt><dd>${fmt(fodderCommons)} Commons</dd>` : "");
+
+  // Ledger table
+  const row = (label, fp, items, fame, gold, cls) =>
+    `<tr${cls ? ` class="${cls}"` : ""}><td>${label}</td><td>${fp}</td><td>${items}</td><td>${fame}</td><td>${gold}</td></tr>`;
+  const sub = rows => {
+    const s = k => rows.reduce((a, x) => a + (x[k] || 0), 0);
+    return { fp: s("fp"), items: s("items"), fame: s("fame"), gold: s("gold") };
+  };
+
+  let html = `<thead><tr><th>Step</th><th>Feed power</th><th>Items</th><th>Fame</th><th>Gold</th></tr></thead><tbody>`;
+
+  if (d.yardRows.length) {
+    html += `<tr class="section"><td colspan="5">Pet yard upgrades</td></tr>`;
+    for (const y of d.yardRows) {
+      html += row(`Upgrade yard to ${chip(y.t + 1)}`, "", "", fmt(y.fame), fmt(y.gold));
+    }
+    if (d.yardRows.length > 1) {
+      const t = sub(d.yardRows);
+      html += row(`Yard subtotal`, "", "", fmt(t.fame), fmt(t.gold), "subtotal");
+    }
+  }
+
+  if (d.feedRows.length) {
+    html += `<tr class="section"><td colspan="5">Feeding</td></tr>`;
+    for (const f of d.feedRows) {
+      const label = f.pets === 1 ? `Feed 1 ${chip(f.r)} pet` : `Feed ${f.pets} ${chip(f.r)} pets`;
+      html += row(label, fmt(f.fp), fmt(f.items), fmt(f.fame), fmt(f.gold));
+    }
+    if (d.feedRows.length > 1) {
+      const t = sub(d.feedRows);
+      html += row(`Feeding subtotal`, fmt(t.fp), fmt(t.items), fmt(t.fame), fmt(t.gold), "subtotal");
+    }
+  }
+
+  if (d.fuseRows.length) {
+    html += `<tr class="section"><td colspan="5">Fusions</td></tr>`;
+    for (const fu of d.fuseRows) {
+      html += row(`Fuse ${fu.n}× ${chip(fu.r)} → ${chip(fu.r + 1)}`, "", "", fmt(fu.fame), fmt(fu.gold));
+    }
+    if (d.fuseRows.length > 1) {
+      const t = sub(d.fuseRows);
+      html += row(`Fusion subtotal`, "", "", fmt(t.fame), fmt(t.gold), "subtotal");
+    }
+  }
+
+  html += row("Total", fmt(d.fp), fmt(d.items), fmt(d.fame), fmt(d.gold), "total") + `</tbody>`;
+  $("ledger").innerHTML = html;
+}
+
+// Defaults: a fresh Legendary from two maxed Rares
+$("a1").value = 70; $("a2").value = 70; $("a3").value = 1;
+$("yard").value = "3";
+render();
+</script>
